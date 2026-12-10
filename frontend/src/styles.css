@@ -839,6 +839,9 @@ select { width: 100%; min-width: 0; min-height: 44px; padding: 0.5rem 0.6rem; bo
 .app-shell.new-layout {
   display: grid;
   grid-template-columns: 280px 1fr;
+  /* One full-height row. Without this the base .app-shell rows
+     (header + body) put the sidebar in a 3.5rem strip. */
+  grid-template-rows: minmax(0, 1fr);
   height: 100vh;
   height: 100dvh;
   background: radial-gradient(circle at 70% 20%, rgba(92, 59, 173, 0.15), transparent 40rem),
@@ -859,6 +862,7 @@ select { width: 100%; min-width: 0; min-height: 44px; padding: 0.5rem 0.6rem; bo
   z-index: 10;
   display: flex;
   flex-direction: column;
+  min-height: 0;
   background: linear-gradient(180deg, rgba(16, 13, 24, 0.98) 0%, rgba(13, 11, 19, 0.95) 100%);
   border-right: 1px solid rgba(169, 140, 255, 0.2);
   backdrop-filter: blur(20px);
@@ -986,8 +990,30 @@ select { width: 100%; min-width: 0; min-height: 44px; padding: 0.5rem 0.6rem; bo
 }
 
 .sidebar-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
   padding: 1rem 1.25rem;
   border-top: 1px solid rgba(169, 140, 255, 0.15);
+}
+
+.sidebar-signout {
+  min-height: 40px;
+  padding: 0.5rem 1rem;
+  border: 1px solid rgba(169, 140, 255, 0.35);
+  border-radius: 0.65rem;
+  color: var(--text);
+  background: rgba(31, 25, 44, 0.7);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sidebar-signout:hover {
+  border-color: var(--violet);
+  background: rgba(111, 79, 208, 0.25);
 }
 
 .main-content {
@@ -996,8 +1022,10 @@ select { width: 100%; min-width: 0; min-height: 44px; padding: 0.5rem 0.6rem; bo
   display: flex;
   flex-direction: column;
   min-width: 0;
-  height: 100vh;
-  height: 100dvh;
+  /* Fill the grid row. A 100dvh height would overflow the row on the
+     compact strip layout and hide the bottom of the page. */
+  height: 100%;
+  min-height: 0;
   overflow: hidden;
 }
 
@@ -1057,19 +1085,25 @@ select { width: 100%; min-width: 0; min-height: 44px; padding: 0.5rem 0.6rem; bo
 }
 
 @media (max-width: 768px) {
+  /* A fixed strip height. An `auto` row would collapse: a scrolling box
+     does not report its content height. */
   .app-shell.new-layout {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 4rem minmax(0, 1fr);
   }
   .sidebar {
     flex-direction: row;
     align-items: center;
     overflow-x: auto;
     overflow-y: hidden;
-    padding: 0.5rem 1rem;
+    padding: 0 0.75rem;
+    scrollbar-width: none;
+  }
+  .sidebar::-webkit-scrollbar {
+    display: none;
   }
   .sidebar-header {
-    padding: 0.5rem 1rem 0.5rem 0;
+    padding: 0 0.75rem 0 0;
     border-bottom: none;
     border-right: 1px solid rgba(169, 140, 255, 0.15);
     flex-shrink: 0;
@@ -1079,28 +1113,42 @@ select { width: 100%; min-width: 0; min-height: 44px; padding: 0.5rem 0.6rem; bo
   }
   .sidebar-nav {
     flex-direction: row;
-    padding: 0.25rem;
+    align-items: center;
+    padding: 0;
     gap: 0.25rem;
     overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .sidebar-nav::-webkit-scrollbar {
+    display: none;
   }
   .sidebar-nav .nav-caption {
     display: none;
   }
   .sidebar-link {
     flex-shrink: 0;
-    padding: 0.5rem 0.75rem;
-  }
-  .sidebar-link-text {
-    display: none;
+    min-height: 40px;
+    padding: 0.4rem 0.65rem;
   }
   .sidebar-footer {
+    flex-direction: row;
+    align-items: center;
+    padding: 0 0.75rem;
+    border: 0;
+    flex-shrink: 0;
+  }
+  .sidebar-footer .safety-label {
     display: none;
+  }
+  .sidebar-signout {
+    min-height: 36px;
+    white-space: nowrap;
   }
   .app-shell.new-layout .crystal-canvas {
     left: 0;
     width: 100vw;
-    top: 70px;
-    height: calc(100vh - 70px);
+    top: 4rem;
+    height: calc(100dvh - 4rem);
   }
   .content-area {
     padding: 1rem;

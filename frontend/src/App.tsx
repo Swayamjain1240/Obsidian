@@ -50,7 +50,7 @@ function ProtectedRoute({ session, children }: { session: AuthSessionState; chil
  * not. Both keep every phase reachable in one tap, so nothing hides behind a
  * menu or a dropdown.
  */
-function PhaseNavigation() {
+function PhaseNavigation({ session, onSignOut }: { session: AuthSessionState; onSignOut: () => void }) {
   const location = useLocation();
   const activePath = phases.find((phase) => location.pathname === phase.path)?.path ?? '/home';
 
@@ -81,6 +81,9 @@ function PhaseNavigation() {
       </nav>
       <div className="sidebar-footer">
         <span className="safety-label"><span className="safety-dot" aria-hidden="true" />Original project stays safe</span>
+        {session.status === 'authenticated' ? (
+          <button className="sidebar-signout" type="button" onClick={onSignOut}>Sign out</button>
+        ) : null}
       </div>
     </aside>
   );
@@ -90,7 +93,7 @@ function AppShell({ session, onSignOut }: { session: AuthSessionState; onSignOut
   return (
     <div className="app-shell new-layout">
       <CrystalCanvas />
-      <PhaseNavigation />
+      <PhaseNavigation session={session} onSignOut={onSignOut} />
       <main className="main-content">
         {session.status === 'authenticated' && session.user ? (
           <div className="user-info-bar">
