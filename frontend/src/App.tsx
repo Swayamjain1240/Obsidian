@@ -52,58 +52,52 @@ function ProtectedRoute({ session, children }: { session: AuthSessionState; chil
  */
 function PhaseNavigation() {
   const location = useLocation();
-  const activeRef = useRef<HTMLAnchorElement | null>(null);
   const activePath = phases.find((phase) => location.pathname === phase.path)?.path ?? '/home';
 
-  // Keep the current step visible in the rail after navigation or a reload.
-  // Guarded because non-browser test environments do not implement scrolling.
-  useEffect(() => {
-    const element = activeRef.current;
-    if (typeof element?.scrollIntoView === 'function') {
-      element.scrollIntoView({ block: 'nearest', inline: 'center' });
-    }
-  }, [activePath]);
-
   return (
-    <nav className="phase-nav" aria-label="Project phases">
-      <span className="nav-caption">Workspace</span>
-      {phases.map((phase) => {
-        const isActivePath = phase.path === activePath;
-        return (
-          <NavLink
-            aria-current={isActivePath ? 'page' : undefined}
-            className={({ isActive }) => isActive ? 'phase-link active' : 'phase-link'}
-            key={phase.path}
-            ref={isActivePath ? activeRef : undefined}
-            to={phase.path}
-          >
-            <span className="phase-index" aria-hidden="true">{phase.step}</span>
-            <span className="phase-label">{phase.label}</span>
-          </NavLink>
-        );
-      })}
-    </nav>
+    <aside className="sidebar">
+      <div className="sidebar-header">
+        <NavLink className="sidebar-brand" to="/home" aria-label="Obsidian home">
+          <span className="brand-mark" aria-hidden="true">O</span>
+          <span className="sidebar-brand-text">Obsidian</span>
+        </NavLink>
+      </div>
+      <nav className="sidebar-nav" aria-label="Project phases">
+        <span className="nav-caption">Navigation</span>
+        {phases.map((phase) => {
+          const isActivePath = phase.path === activePath;
+          return (
+            <NavLink
+              aria-current={isActivePath ? 'page' : undefined}
+              className={({ isActive }) => isActive ? 'sidebar-link active' : 'sidebar-link'}
+              key={phase.path}
+              to={phase.path}
+            >
+              <span className="sidebar-link-icon" aria-hidden="true">{phase.step}</span>
+              <span className="sidebar-link-text">{phase.label}</span>
+            </NavLink>
+          );
+        })}
+      </nav>
+      <div className="sidebar-footer">
+        <span className="safety-label"><span className="safety-dot" aria-hidden="true" />Original project stays safe</span>
+      </div>
+    </aside>
   );
 }
 
 function AppShell({ session, onSignOut }: { session: AuthSessionState; onSignOut: () => void }) {
   return (
-    <div className="app-shell">
+    <div className="app-shell new-layout">
       <CrystalCanvas />
-      <header className="topbar">
-        <NavLink className="brand" to="/home" aria-label="Obsidian home">
-          <span className="brand-mark" aria-hidden="true">O</span>
-          <span>Obsidian</span>
-        </NavLink>
-        <div className="topbar-meta">
-          <span className="safety-label"><span className="safety-dot" aria-hidden="true" />Original project stays safe</span>
-          {session.status === 'authenticated' && session.user ? <span className="topbar-user">{summary(session.user.login, 20)}</span> : null}
-        </div>
-      </header>
-
-      <div className="workspace">
-        <PhaseNavigation />
-        <main className="phase-main">
+      <PhaseNavigation />
+      <main className="main-content">
+        {session.status === 'authenticated' && session.user ? (
+          <div className="user-info-bar">
+            <span className="topbar-user">{summary(session.user.login, 25)}</span>
+          </div>
+        ) : null}
+        <div className="content-area">
           <Routes>
             <Route path="/home" element={<HomePage session={session} onSignOut={onSignOut} />} />
             <Route path="/project/select" element={<ProtectedRoute session={session}><RepositoryPage /></ProtectedRoute>} />
@@ -117,8 +111,8 @@ function AppShell({ session, onSignOut }: { session: AuthSessionState; onSignOut
             <Route path="/health" element={<ProtectedRoute session={session}><HealthPage /></ProtectedRoute>} />
             <Route path="*" element={<Navigate replace to="/welcome" />} />
           </Routes>
-        </main>
-      </div>
+        </div>
+      </main>
     </div>
   );
 }
