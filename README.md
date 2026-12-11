@@ -327,6 +327,8 @@ Duck reviews record evidence and deferred decisions for each completed part:
 - [Phase 2 workflow correctness plan](docs/project-enhancer/phase-2-workflow-correctness-plan.md)
 - [Phase 5 privacy and retention plan](docs/project-enhancer/phase-5-privacy-retention-plan.md)
 - [Project-wide audit](docs/project-enhancer/project-audit.md)
+- [Release runbook](docs/operations/release-runbook.md)
+- [Production settings](docs/operations/production-settings.md)
 
 ## Current delivery boundary
 
