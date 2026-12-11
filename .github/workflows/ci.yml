@@ -124,14 +124,26 @@ jobs:
       - name: Verify worker image policy
         run: npm run verify:worker-image
 
-      - name: Scan worker image when Docker Scout is available
-        run: |
-          if docker scout version >/dev/null 2>&1; then
-            docker scout cves --only-severity critical,high local://obsidian-sandbox:dev
-            docker scout cves --exit-code --only-severity critical local://obsidian-sandbox:dev
-          else
-            echo "Docker Scout is unavailable; production vulnerability scanning remains a deployment requirement."
-          fi
+      # Trivy needs no account, so this gate runs on every push. The previous
+      # Docker Scout step needed a Docker Hub login and was silently skipped on
+      # pull requests, which made the gate decorative.
+      - name: Report high and critical image findings
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: obsidian-sandbox:dev
+          format: table
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: '0'
+
+      - name: Fail the build on a critical image finding
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: obsidian-sandbox:dev
+          format: table
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
 
       - name: Docker worker integration tests
         env:
