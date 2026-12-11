@@ -3,6 +3,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 
 import { recoverManagedSmokeContainer, type ManagedContainerRecovery } from './container-inventory.js';
 import { DockerExecutor } from './docker-executor.js';
+import { rebaseSnapshotPath } from './snapshot-rebase.js';
 import type { BaselineCommandSpec } from '../baseline/adapters.js';
 import type { BaselineCommandRunnerOptions, BaselineCommandResult } from '../baseline/runner.js';
 import type { DockerResourceLimits } from './docker-policy.js';
@@ -130,10 +131,16 @@ async function recover(request: RecoveryRequest): Promise<Record<string, Managed
 function configuredRunRequest(request: RunRequest): RunRequest {
   const image = process.env.BASELINE_WORKER_IMAGE ?? request.image;
   if (process.env.BASELINE_WORKER_IMAGE && request.image !== image) throw new Error('broker-image-mismatch');
+  const configuredRoot = process.env.SNAPSHOT_ROOT;
+  // The API can run in a container and the broker on the host. Docker reads the
+  // mount source on the host, so the broker keeps its own root and maps the
+  // workspace onto it.
+  const cwd = rebaseSnapshotPath(request.options.cwd, request.trustedSnapshotRoot, configuredRoot);
   return {
     ...request,
+    options: { ...request.options, cwd },
     image,
-    trustedSnapshotRoot: process.env.SNAPSHOT_ROOT ?? request.trustedSnapshotRoot,
+    trustedSnapshotRoot: configuredRoot ?? request.trustedSnapshotRoot,
     dockerBinary: process.env.BASELINE_DOCKER_BINARY ?? request.dockerBinary,
     cleanupTimeoutMs: Number(process.env.BASELINE_WORKER_CLEANUP_TIMEOUT_MS ?? request.cleanupTimeoutMs),
     resourceLimits: request.resourceLimits,

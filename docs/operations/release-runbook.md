@@ -79,9 +79,11 @@ It never touches a real database and refuses URIs without the disposable names.
 
 ## 9. Known gaps
 
-- The broker and the API must share the snapshot directory at the same absolute
-  path, because the broker passes that path to Docker. On a Linux host, mount
-  one directory into both containers at the same path.
+- The broker and the API must share the snapshot directory, because the broker
+  passes that path to Docker and Docker reads it on the host. The compose file
+  mounts one host directory into the API. The broker names that same host
+  directory in `SNAPSHOT_ROOT`. On a Linux host, mount one directory into both
+  containers at the same path instead.
 - Deletion from database backups, host logs, Docker storage and physical media
   is outside application code.
 - Retention durations are defaults. An owner must approve them before release.
@@ -95,3 +97,7 @@ It never touches a real database and refuses URIs without the disposable names.
 - Broker authentication: 401 without a token, 415 for a wrong content type,
   400 for a bad body.
 - Compose stack: web 200, liveness ok, `/api/v1/status` 200, SPA route 200.
+- Compose stack readiness: `/health/ready` returned 200 with `mongodb: connected`,
+  `workerSandbox: available`, `topology: replica_set` and transactions available.
+  The API mounted `.data/workspaces` and the host broker used the same directory
+  in `SNAPSHOT_ROOT`, so the broker found the preflight workspace.

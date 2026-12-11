@@ -16,5 +16,6 @@ Thumbs.db
 
 # Local repository workspaces and generated previews
 .obsidian-workspaces/
+.data/
 tmp/
 artifacts/
