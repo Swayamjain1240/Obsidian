@@ -1,20 +1,22 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useRef, type ReactNode } from 'react';
 import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 
 import { CrystalCanvas } from './components/CrystalCanvas';
 import { useAuthSession, type AuthSessionState } from './hooks/useAuthSession';
-import { ConfirmationPage } from './pages/ConfirmationPage';
-import { CompletenessPage } from './pages/CompletenessPage';
-import { BaselinePage } from './pages/BaselinePage';
-import { WorkflowPage } from './pages/WorkflowPage';
-import { DetectionPage } from './pages/DetectionPage';
-import { HealthPage } from './pages/HealthPage';
 import { HomePage } from './pages/HomePage';
-import { RepositoryPage } from './pages/RepositoryPage';
 import { WelcomePage } from './pages/WelcomePage';
 import { LoginPage } from './pages/LoginPage';
 import { SignupPage } from './pages/SignupPage';
 import { summary } from './components/PagedText';
+
+// Review steps load on first visit, so the first paint carries only the shell.
+const RepositoryPage = lazy(() => import('./pages/RepositoryPage').then((module) => ({ default: module.RepositoryPage })));
+const DetectionPage = lazy(() => import('./pages/DetectionPage').then((module) => ({ default: module.DetectionPage })));
+const ConfirmationPage = lazy(() => import('./pages/ConfirmationPage').then((module) => ({ default: module.ConfirmationPage })));
+const CompletenessPage = lazy(() => import('./pages/CompletenessPage').then((module) => ({ default: module.CompletenessPage })));
+const BaselinePage = lazy(() => import('./pages/BaselinePage').then((module) => ({ default: module.BaselinePage })));
+const WorkflowPage = lazy(() => import('./pages/WorkflowPage').then((module) => ({ default: module.WorkflowPage })));
+const HealthPage = lazy(() => import('./pages/HealthPage').then((module) => ({ default: module.HealthPage })));
 
 const phases = [
   { path: '/home', label: 'Home', step: '•' },
@@ -28,6 +30,15 @@ const phases = [
   { path: '/project/delivery', label: 'Version 2', step: '8' },
   { path: '/health', label: 'Health · future', step: '+' },
 ];
+
+function PageFallback() {
+  return (
+    <section className="page-layout loading-page" aria-live="polite">
+      <span className="eyebrow">Loading</span>
+      <h1>Opening this step…</h1>
+    </section>
+  );
+}
 
 function ProtectedRoute({ session, children }: { session: AuthSessionState; children: ReactNode }) {
   if (session.status === 'loading') {
@@ -101,6 +112,7 @@ function AppShell({ session, onSignOut }: { session: AuthSessionState; onSignOut
           </div>
         ) : null}
         <div className="content-area">
+          <Suspense fallback={<PageFallback />}>
           <Routes>
             <Route path="/home" element={<HomePage session={session} onSignOut={onSignOut} />} />
             <Route path="/project/select" element={<ProtectedRoute session={session}><RepositoryPage /></ProtectedRoute>} />
@@ -114,6 +126,7 @@ function AppShell({ session, onSignOut }: { session: AuthSessionState; onSignOut
             <Route path="/health" element={<ProtectedRoute session={session}><HealthPage /></ProtectedRoute>} />
             <Route path="*" element={<Navigate replace to="/welcome" />} />
           </Routes>
+          </Suspense>
         </div>
       </main>
     </div>
