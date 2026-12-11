@@ -1154,3 +1154,15 @@ select { width: 100%; min-width: 0; min-height: 44px; padding: 0.5rem 0.6rem; bo
     padding: 1rem;
   }
 }
+
+/* Health page */
+.health-grid { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.health-checks { display: grid; gap: 0.15rem; margin: 0; }
+.health-check-row { display: flex; justify-content: space-between; gap: 0.75rem; padding: 0.45rem 0; border-bottom: 1px solid var(--line); }
+.health-check-row:last-child { border-bottom: 0; }
+.health-check-row dt { color: var(--muted-strong); }
+.health-check-row dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 768px) {
+  .health-check-row { flex-direction: column; gap: 0.15rem; }
+}

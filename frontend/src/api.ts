@@ -773,3 +773,41 @@ export async function pollBaseline(
   }
   return response;
 }
+
+export type HealthChecks = {
+  mongodb?: string;
+  workerSandbox?: string;
+  topology?: string;
+  transactions?: string;
+  pingMs?: number | null;
+  generation?: number;
+};
+
+export type HealthReport = {
+  status?: string;
+  service?: string;
+  checks?: HealthChecks;
+  requestId?: string;
+};
+
+export type HealthProbe = { ok: boolean; httpStatus: number; report: HealthReport | null };
+
+async function probeHealth(pathname: string, signal?: AbortSignal): Promise<HealthProbe> {
+  const response = await fetch(apiUrl(pathname), {
+    credentials: API_BASE_URL ? 'include' : 'same-origin',
+    signal,
+  });
+  const report = await readJson<HealthReport>(response);
+  checkAborted(signal);
+  return { ok: response.ok, httpStatus: response.status, report };
+}
+
+// Health routes answer with 503 while a dependency is down, so they are read
+// directly instead of through requestJson, which would treat that as an error.
+export function fetchLiveness(signal?: AbortSignal): Promise<HealthProbe> {
+  return probeHealth('/health/live', signal);
+}
+
+export function fetchReadiness(signal?: AbortSignal): Promise<HealthProbe> {
+  return probeHealth('/health/ready', signal);
+}
