@@ -142,12 +142,30 @@ Only `VITE_*` values are exposed to browser code. Never place credentials, token
 | `npm run build` | Build all workspaces. |
 | `npm run audit` | Run the high-severity npm audit. |
 | `npm run test:mongodb` | Start disposable MongoDB replica-set containers and run Phase 3 durability tests. |
-| `npm run test:mongodb:backup` | Verify a disposable MongoDB backup and restore using explicit test URIs. |
+| `npm run test:mongodb:backup` | Verify a disposable MongoDB backup and restore using explicit test URIs. Uses the official mongo image when local database tools are missing. |
 | `npm run e2e --workspace frontend` | Run Chromium viewport and workflow browser tests. |
 | `npm run e2e --workspace frontend -- e2e/phase2-workflow.spec.ts e2e/phase2-workflow-failures.spec.ts` | Run the Phase 2 workflow browser checks only. |
 | `npm run lint` | Run the configured TypeScript lint checks. |
 
 Workspace-specific commands can be run with npm's workspace flag, for example `npm run test --workspace backend`.
+
+### Backup check inputs
+
+The backup check never touches a real database. It refuses to run unless the
+source URI contains `obsidian_phase3` and the restore URI contains
+`obsidian_phase3_restore`.
+
+```text
+OBSIDIAN_ALLOW_DISPOSABLE_MONGO_TESTS=1
+OBSIDIAN_MONGODB_TEST_URI=mongodb://<host>:27017/obsidian_phase3
+OBSIDIAN_MONGODB_RESTORE_URI=mongodb://<host>:27017/obsidian_phase3_restore
+npm run test:mongodb:backup
+```
+
+When `mongodump` and `mongorestore` are not installed, the check runs them in the
+`mongo:7.0` image. Set `OBSIDIAN_BACKUP_DOCKER_NETWORK` when the database is a
+container on a Docker network, and `OBSIDIAN_BACKUP_TOOLS_IMAGE` to change the
+tool image.
 
 ## Service URLs
 
