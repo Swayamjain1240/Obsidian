@@ -9,9 +9,10 @@ permissions:
   contents: read
 
 jobs:
-  verify:
+  quality:
+    name: Typecheck, lint and build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -31,41 +32,83 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Unit and integration tests
-        run: npm run test
-
-      - name: Phase 4 API security regression
-        run: npm run test --workspace backend -- --maxWorkers=1 src/app.test.ts src/auth src/security-audit.test.ts src/events.test.ts src/events-store.test.ts src/workflow/router.test.ts src/workers/docker-broker.test.ts
-
-      - name: Phase 2 workflow correctness matrix
-        run: npm run test --workspace backend -- src/workflow
-
-      - name: Phase 2 restart and recovery verification
-        run: npm run test --workspace backend -- src/detection/service.test.ts src/completeness/service.test.ts src/baseline/service.test.ts src/workflow/workflow-recovery.integration.test.ts
-
-      - name: Phase 2 concurrency verification
-        run: npm run test --workspace backend -- src/workflow/workflow-concurrency.integration.test.ts src/workflow/store.test.ts src/workflow/idempotency.test.ts
-
-      - name: Phase 2 external-failure verification
-        run: npm run test --workspace backend -- src/workflow/workflow-external-failure.integration.test.ts src/github/client.test.ts
+      - name: Build workspaces
+        run: npm run build
 
       - name: Dependency audit
         run: npm run audit
 
-      - name: Build workspaces
-        run: npm run build
+  unit:
+    name: Unit and integration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.19.0
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Unit and integration tests
+        run: npm run test
+
+      - name: API security regression
+        run: npm run test --workspace backend -- --maxWorkers=1 src/app.test.ts src/auth src/security-audit.test.ts src/events.test.ts src/events-store.test.ts src/workflow/router.test.ts src/workers/docker-broker.test.ts
+
+      - name: Workflow correctness matrix
+        run: npm run test --workspace backend -- src/workflow
+
+      - name: Restart and recovery verification
+        run: npm run test --workspace backend -- src/detection/service.test.ts src/completeness/service.test.ts src/baseline/service.test.ts src/workflow/workflow-recovery.integration.test.ts
+
+      - name: Concurrency verification
+        run: npm run test --workspace backend -- src/workflow/workflow-concurrency.integration.test.ts src/workflow/store.test.ts src/workflow/idempotency.test.ts
+
+      - name: External-failure verification
+        run: npm run test --workspace backend -- src/workflow/workflow-external-failure.integration.test.ts src/github/client.test.ts
+
+  database:
+    name: MongoDB replica-set durability
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.19.0
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
 
       - name: MongoDB replica-set durability tests
         run: npm run test:mongodb
 
-      - name: Install Chromium for browser tests
-        run: npx playwright install --with-deps chromium
+  worker:
+    name: Worker image and Docker integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
 
-      - name: Browser tests
-        run: npm run e2e --workspace frontend
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.19.0
+          cache: npm
 
-      - name: Phase 2 workflow browser tests
-        run: npm run e2e --workspace frontend -- e2e/phase2-workflow.spec.ts e2e/phase2-workflow-failures.spec.ts
+      - name: Install locked dependencies
+        run: npm ci
 
       - name: Set up BuildKit builder
         run: |
@@ -94,6 +137,40 @@ jobs:
         env:
           OBSIDIAN_DOCKER_TESTS: '1'
         run: npm run test --workspace backend -- --maxWorkers=1 src/workers src/baseline/docker-integration.test.ts src/workflow/change-worker-docker.integration.test.ts
+
+  browser:
+    name: Browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.19.0
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Install Chromium for browser tests
+        run: npx playwright install --with-deps chromium
+
+      - name: Browser tests
+        run: npm run e2e --workspace frontend
+
+      - name: Workflow browser tests
+        run: npm run e2e --workspace frontend -- e2e/phase2-workflow.spec.ts e2e/phase2-workflow-failures.spec.ts
+
+  whitespace:
+    name: Whitespace check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
 
       - name: Check diff whitespace
         run: git diff --check
