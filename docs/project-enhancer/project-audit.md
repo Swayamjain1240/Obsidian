@@ -184,3 +184,66 @@ The historical Phase 1/Phase 4 records preserve the prior scan result of zero cr
 **CONDITIONAL PASS — READY FOR USER CHECKPOINT REVIEW; NOT READY FOR PRODUCTION OR INFRASTRUCTURE SIGN-OFF.**
 
 The next decisions are product/security approval of required audit persistence semantics and organization approval of privacy retention/erasure policy. Infrastructure verification should be rerun only after Docker/MongoDB prerequisites are available. No commit, staging, push, merge, deployment, or Phase 6 work occurred.
+
+## Follow-up record — 2026-12-11
+
+This record replaces the infrastructure boundary above. The Docker Linux Engine
+and a running MongoDB were available, so the commands that were "not passed" now
+have results.
+
+```text
+npm run verify:worker-image
+  PASS — obsidian-sandbox:dev sha256:358a0f74…; runs as node; npm 11.21.1
+
+OBSIDIAN_DOCKER_TESTS=1 npm run test --workspace backend -- --maxWorkers=1 src/workers src/baseline/docker-integration.test.ts src/workflow/change-worker-docker.integration.test.ts
+  PASS — 10 files passed, 1 skipped; 38 tests passed, 2 skipped
+
+npm run test:mongodb
+  PASS — 3-node replica set, transactions, backup/restore integrity for every
+  collection, primary-stop failover; 5 + 1 tests passed
+
+npm run test:mongodb:backup
+  PASS — containerised mongodump and mongorestore, 3 of 3 documents restored
+
+npm run typecheck / build / test / e2e
+  PASS — frontend 18 files, 50 tests; backend 85 files passed and 8 skipped
+  (344 passed, 14 skipped); AI 1 file, 2 tests; browser 5 passed
+
+npm run audit
+  PASS — 0 vulnerabilities (unchanged)
+```
+
+Broker authentication was checked against a live broker: 404 for a wrong route,
+401 without a token, 401 with a wrong token, 415 for a wrong content type, 400
+for a bad body. An API started in broker mode reported `ready`, with
+`workerSandbox: available`, `replica_set` and transactions available.
+
+### Phase status changes
+
+| Phase / part | New result | Evidence |
+|---|---|---|
+| Part 3 durability | Complete for local scope | Replica set, transactions, backup/restore and failover now pass |
+| Part 6 baseline/workflow | Complete for local scope | Worker image policy and the Docker worker suite pass; production admission remains |
+| Phase 5 privacy | Conditional pass, unchanged | Policy decisions still open |
+
+### New work in this record
+
+- API, web and sandbox images, plus a compose stack (single-node replica set).
+- Health page reads live readiness data; the placeholder is gone.
+- Backup check runs through the `mongo:7.0` image when local tools are missing.
+- CI split into six parallel jobs; the image scan uses Trivy so the gate runs
+  without an account and fails on a critical finding.
+- Shutdown drains workers, requests and the database client, with a 25 second
+  deadline.
+- Review pages and the 3D backdrop load on demand. Main script: 433.76 kB to
+  355.69 kB, then 363.35 kB with `three.js` removed from the first download.
+- Release runbook, production settings and a Phase 6 scope proposal.
+
+### Still blocked outside code
+
+Registry account and fixed digest, key custody, managed database, staging
+environment, the audit-failure decision, retention approval, knowledge of the
+production broker network, and deletion from backups, logs and physical media.
+
+**Verdict: READY FOR STAGING AFTER THE POLICIES IN `phase-6-scope-proposal.md`
+ARE DECIDED. NOT PRODUCTION READY.**

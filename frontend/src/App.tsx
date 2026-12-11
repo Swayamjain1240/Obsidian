@@ -28,7 +28,7 @@ const phases = [
   { path: '/project/repair', label: 'Repair review', step: '6' },
   { path: '/project/enhance', label: 'Enhancements', step: '7' },
   { path: '/project/delivery', label: 'Version 2', step: '8' },
-  { path: '/health', label: 'Health · future', step: '+' },
+  { path: '/health', label: 'Health', step: '+' },
 ];
 
 function PageFallback() {
