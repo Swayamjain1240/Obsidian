@@ -52,6 +52,22 @@ for (let index = 0; index < containers.length; index += 1) {
   ]);
 }
 
+// mongod needs a few seconds to accept connections. Starting the replica set
+// before every member answers fails the quorum check, which is what happened
+// on the CI runner.
+async function waitForMember(container) {
+  for (let attempt = 0; attempt < 60; attempt += 1) {
+    try {
+      const ping = docker(['exec', container, 'mongosh', '--quiet', '--eval', 'db.runCommand({ping:1}).ok']);
+      if (ping.trim().endsWith('1')) return;
+    } catch { /* mongod still starting */ }
+    await new Promise((resolve) => setTimeout(resolve, 1_000));
+  }
+  throw new Error(`MongoDB member ${container} did not accept connections within 60 seconds.`);
+}
+
+for (const container of containers) await waitForMember(container);
+
 const members = containers.map((_container, index) => `{ _id: ${index}, host: 'mongo-${index + 1}:27017' }`).join(',');
 const initiate = `rs.initiate({_id:'rs0',members:[${members}]})`;
 docker(['exec', containers[0], 'mongosh', '--quiet', '--eval', initiate]);
