@@ -31,7 +31,8 @@ describe('baseline frontend flow', () => {
     });
     vi.stubGlobal('fetch', fetchMock);
     render(<MemoryRouter initialEntries={['/project/baseline?completenessRunId=completeness-1']}><App /></MemoryRouter>);
-    fireEvent.click(await screen.findByRole('button', { name: 'Start baseline checks' }));
+    // The page module loads on demand, so allow more than the default 1s under load.
+    fireEvent.click(await screen.findByRole('button', { name: 'Start baseline checks' }, { timeout: 5_000 }));
     await waitFor(() => expect(fetchMock.mock.calls.map((call) => String(call[0]))).toContain('/api/v1/intake/baseline/baseline-1'), { timeout: 15_000 });
     expect(await screen.findByRole('heading', { name: 'Review baseline evidence' })).toBeTruthy();
     expect(screen.getByRole('option', { name: /Unit tests/ })).toBeTruthy();

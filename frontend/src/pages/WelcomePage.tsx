@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { gsap } from 'gsap';
 
 import { useAuthSession } from '../hooks/useAuthSession';
-import { CrystalCanvas } from '../components/CrystalCanvas';
+import { DeferredCrystal } from '../components/DeferredCrystal';
 import { useGsapReveal } from '../motion';
 
 export function WelcomePage() {
@@ -71,7 +71,7 @@ export function WelcomePage() {
 
   return (
     <div ref={containerRef} className="welcome-page">
-      <CrystalCanvas />
+      <DeferredCrystal />
       <div className="welcome-orbs">
         <div className="welcome-float orb-1" style={{ transform: `translate(${mousePos.x}px, ${mousePos.y}px)` }} />
         <div className="welcome-float orb-2" style={{ transform: `translate(${-mousePos.x * 0.6}px, ${-mousePos.y * 0.8}px)` }} />

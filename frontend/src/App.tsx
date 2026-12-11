@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, type ReactNode } from 'react';
 import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 
-import { CrystalCanvas } from './components/CrystalCanvas';
+import { DeferredCrystal } from './components/DeferredCrystal';
 import { useAuthSession, type AuthSessionState } from './hooks/useAuthSession';
 import { HomePage } from './pages/HomePage';
 import { WelcomePage } from './pages/WelcomePage';
@@ -103,7 +103,7 @@ function PhaseNavigation({ session, onSignOut }: { session: AuthSessionState; on
 function AppShell({ session, onSignOut }: { session: AuthSessionState; onSignOut: () => void }) {
   return (
     <div className="app-shell new-layout">
-      <CrystalCanvas />
+      <DeferredCrystal />
       <PhaseNavigation session={session} onSignOut={onSignOut} />
       <main className="main-content">
         {session.status === 'authenticated' && session.user ? (

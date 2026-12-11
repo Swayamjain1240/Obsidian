@@ -4,7 +4,7 @@ import { gsap } from 'gsap';
 
 import { githubLoginUrl } from '../api';
 import { useAuthSession } from '../hooks/useAuthSession';
-import { CrystalCanvas } from '../components/CrystalCanvas';
+import { DeferredCrystal } from '../components/DeferredCrystal';
 import { useGsapReveal } from '../motion';
 
 export function LoginPage() {
@@ -63,7 +63,7 @@ export function LoginPage() {
 
   return (
     <div ref={containerRef} className="auth-page">
-      <CrystalCanvas />
+      <DeferredCrystal />
       <div className="auth-orbs">
         <div className="login-orb orb-1" style={{ transform: `translate(${mousePos.x}px, ${mousePos.y}px)` }} />
         <div className="login-orb orb-2" style={{ transform: `translate(${-mousePos.x * 0.7}px, ${-mousePos.y * 0.7}px)` }} />
