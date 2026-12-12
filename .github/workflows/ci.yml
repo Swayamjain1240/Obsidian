@@ -2,7 +2,7 @@ name: Obsidian CI
 
 on:
   push:
-    branches: [main, fix/production-stabilization, feat/phase-2-workflow-correctness, feat/phase-3-mongodb-durability, feat/phase-4-api-security-audit]
+    branches: [main, feat/phase-2-workflow-correctness, feat/phase-3-mongodb-durability, feat/phase-4-api-security-audit]
   pull_request:
 
 permissions:
