@@ -1,0 +1,18 @@
+version: 2
+
+# The workflow pins actions to full commit SHAs, so a moved tag cannot change
+# what runs. Dependabot raises a pull request when a pinned action has a new
+# release, and CI must pass before the new SHA is merged.
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: ci
+    groups:
+      github-actions:
+        patterns:
+          - '*'
