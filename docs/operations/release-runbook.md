@@ -33,6 +33,30 @@ The API refuses to start in production with a tag.
 See [production settings](production-settings.md). The API fails closed when a
 production requirement is missing. That is intended, not a bug.
 
+### Branch protection on `main`
+
+`main` is the only delivery branch. An owner turns on branch protection and
+marks these six status checks as required. The names must match exactly:
+
+| Check name | Job in `.github/workflows/ci.yml` |
+|---|---|
+| `Typecheck, lint and build` | `quality` |
+| `Unit and integration tests` | `unit` |
+| `MongoDB replica-set durability` | `database` |
+| `Worker image and Docker integration` | `worker` |
+| `Browser tests` | `browser` |
+| `Whitespace check` | `whitespace` |
+
+Also set "Require branches to be up to date before merging", "Require a pull
+request before merging" and "Do not allow bypassing the above settings".
+
+Do not add `Dependabot` as a required check. Its event is `dynamic`, so it is
+not a job check.
+
+The workflow holds a seventh job, `Action pin check`. It fails when an action
+is not pinned to a full commit SHA. Add it as a required check too, after it has
+run once on `main`.
+
 ## 4. Start order
 
 1. Database is up and healthy. One member is enough for transactions.
